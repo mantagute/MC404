@@ -1,0 +1,12 @@
+# Arquivos intermediários de compilação
+*.o
+*.s
+
+# Executáveis finais
+*.x
+
+# Arquivos do sistema macOS
+.DS_Store
+
+# Arquivos de configuração do VS Code (opcional)
+.vscode/
