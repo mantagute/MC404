@@ -1,6 +1,5 @@
 # Arquivos intermediários de compilação
 *.o
-*.s
 
 # Executáveis finais
 *.x
