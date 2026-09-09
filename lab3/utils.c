@@ -48,7 +48,7 @@ void _start()
 }
 
 // Algoritmo para conversão generalizada de int i.e (10) -> char ("10"). Uso de AI overview, google.
-void int_para_string(int integer, char *str) {
+void decimalToString(int integer, char *str) {
     int i = 0;
 
     if (integer == 0) {
@@ -74,5 +74,55 @@ void int_para_string(int integer, char *str) {
         str[end] = temp;
         start++;
         end--;
+    }
+}
+
+int binaryInCharToDecimal(int start, char* buffer) {
+    int result = 0;
+    for (int i = start ; i > 0 ; i--) {
+        if (buffer[i] - '0' != 0) {
+            int aux = 1;
+            for (int index = 0; index < start - i; index++) {
+                aux = aux * 2;
+            }
+            result = result + aux;
+        }
+        else {
+            continue;
+        }
+    }
+    return result;
+}
+
+void integerToBinaryTwosComplement(int integerValue, char signal, int* halfOutputBinaryTwosComplement) {
+    for (int i = 0 ; i < 32 ; i ++) {
+        halfOutputBinaryTwosComplement[i] = integerValue % 2;
+        integerValue = integerValue / 2;
+    }
+
+    if (signal == '-') {
+        for (int i = 0 ; i < 32 ; i++) {
+            if (halfOutputBinaryTwosComplement[i] == 0) {
+                halfOutputBinaryTwosComplement[i] = 1;
+            }
+            else {
+                halfOutputBinaryTwosComplement[i] = 0;
+            }
+        }
+        int carry = 1;
+        for (int i = 0 ; i < 32 ; i++) {
+            int tempResult = halfOutputBinaryTwosComplement[i] + carry;
+            if (tempResult == 1) {
+                halfOutputBinaryTwosComplement[i] = 1;
+                carry = 0;
+            }
+            else {
+                halfOutputBinaryTwosComplement[i] = 0;
+            }
+
+            if (carry == 0) {
+                break;
+            }
+        }
     }
 }

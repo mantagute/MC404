@@ -1,23 +1,6 @@
 #define STDIN_FD  0
 #define STDOUT_FD 1
 
-int binaryInCharToDecimal(int start, char* buffer) {
-    int result = 0;
-    for (int i = start ; i > 0 ; i--) {
-        if (buffer[i] - '0' != 0) {
-            int aux = 1;
-            for (int index = 0; index < start - i; index++) {
-                aux = aux * 2;
-            }
-            result = result + aux;
-        }
-        else {
-            continue;
-        }
-    }
-    return result;
-}
-
 int defineInteger(int exponent, char* buffer) {
     
     if (exponent < 0) {
@@ -72,26 +55,32 @@ int main(){
 
     int integerValue = defineInteger(exponent, buffer);
 
-    char halfOutput[20];
+    char halfOutputDecimal[20];
 
-    char finalOutput[21];
+    char finalOutputDecimal[21];
+
+    char halfOutputBinaryTwosComplement[32];
+
+    char finalOutputBinaryTwosComplement[35];
 
     int finalOutputLength = 0;
     
     /* IEEE 754 -> integer */
     /* integer -> decimal */
-    int_para_string(integerValue, halfOutput);
+    decimalToString(integerValue, halfOutputDecimal);
 
-    formatDecimalOutput(halfOutput, &finalOutputLength, finalOutput, signal, integerValue);
+    formatDecimalOutput(halfOutputDecimal, &finalOutputLength, finalOutputDecimal, signal, integerValue);
 
 
-    write(STDOUT_FD, (void*) finalOutput, finalOutputLength);
+    write(STDOUT_FD, (void*) finalOutputDecimal, finalOutputLength);
     
+    /* integer -> binary */
+
+    integerToBinaryTwosComplement(integerValue, signal, halfOutputBinaryTwosComplement);
 
 
 
-  /* integer -> binary */
-  /* binary -> hexadecimal */
+    /* binary -> hexadecimal */
 
     return 0;
 }
