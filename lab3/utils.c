@@ -94,7 +94,7 @@ int binaryInCharToDecimal(int start, char* buffer) {
     return result;
 }
 
-void integerToBinaryTwosComplement(int integerValue, char signal, int* halfOutputBinaryTwosComplement) {
+void integerToBinaryTwosComplement(int integerValue, char signal, char* halfOutputBinaryTwosComplement) {
     for (int i = 0 ; i < 32 ; i ++) {
         halfOutputBinaryTwosComplement[i] = integerValue % 2;
         integerValue = integerValue / 2;

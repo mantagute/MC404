@@ -41,6 +41,51 @@ void formatDecimalOutput(char* halfOutput, int* finalOutputLength, char* finalOu
 
 }
 
+void formatBinaryBigEndianOutput(char* halfOutput, int* finalOutputLength, char* finalOutput) {
+
+    int aux = 0;
+
+    finalOutput[0] = '0';
+    finalOutput[1] = 'b';
+
+    aux = aux + 2;
+
+    for (int i = 31 ; i >= 0 ; i--){
+        finalOutput[aux] = halfOutput[i] + '0';
+        aux++;
+    }
+
+    finalOutput[aux] = '\n';
+
+    aux++;
+
+    finalOutput[aux] = '\0';
+    
+    *finalOutputLength = aux;
+}
+
+void formatBinaryLittleEndianOutput(char* halfOutput, int* finalOutputLength, char* finalOutput) {
+    int aux = 0;
+
+    finalOutput[0] = '0';
+    finalOutput[1] = 'b';
+
+    aux = aux + 2;
+
+    for (int byte = 0; byte < 4; byte++) {
+        for (int bit = 7; bit >= 0; bit--) {
+            finalOutput[aux] = halfOutput[byte * 8 + bit] + '0';
+            aux++;
+        }
+    }
+
+    finalOutput[aux] = '\n';
+    aux++;
+    finalOutput[aux] = '\0';
+    
+    *finalOutputLength = aux;
+}
+
 int main(){
 
     char buffer[32];
@@ -61,7 +106,7 @@ int main(){
 
     char halfOutputBinaryTwosComplement[32];
 
-    char finalOutputBinaryTwosComplement[35];
+    char finalOutputBinaryTwosComplement[36];
 
     int finalOutputLength = 0;
     
@@ -77,6 +122,15 @@ int main(){
     /* integer -> binary */
 
     integerToBinaryTwosComplement(integerValue, signal, halfOutputBinaryTwosComplement);
+
+    formatBinaryBigEndianOutput(halfOutputBinaryTwosComplement, &finalOutputLength, finalOutputBinaryTwosComplement);
+
+    write(STDOUT_FD, (void*) finalOutputBinaryTwosComplement, finalOutputLength);
+
+    formatBinaryLittleEndianOutput(halfOutputBinaryTwosComplement, &finalOutputLength, finalOutputBinaryTwosComplement);
+
+    write(STDOUT_FD, (void*) finalOutputBinaryTwosComplement, finalOutputLength);
+
 
 
 
