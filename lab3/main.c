@@ -1,8 +1,5 @@
 #include "utils.h"
 
-#define STDIN_FD  0
-#define STDOUT_FD 1
-
 int defineInteger(int exponent, char* buffer) {
     
     if (exponent < 0) {
@@ -140,7 +137,7 @@ int main(){
 
     char signal = buffer[0] == '1' ? '-' : '+';
 
-    int rawExponent = binaryInCharToDecimal(8, buffer);
+    int rawExponent = binaryInCharToDecimal(7, buffer + 1);
 
     int exponent = rawExponent - 127;
 
