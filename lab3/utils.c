@@ -126,3 +126,27 @@ void integerToBinaryTwosComplement(int integerValue, char signal, char* halfOutp
         }
     }
 }
+
+void binaryTwosComplementToHexa(char* halfOutputBinaryTwosComplement, char* halfOutputHexaTwosComplement) {
+
+    char buffer[4];
+    int bit = 4;
+    int block = 0;
+    int hexaDigit = 0;
+
+    for (int i = 31 ; i >= 0 ; i--) {
+        buffer[4 - bit] = halfOutputBinaryTwosComplement[i] + '0';
+
+        bit--;
+
+        if (bit == 0) {
+            hexaDigit = binaryInCharToDecimal(3, buffer);
+            halfOutputHexaTwosComplement[block] = (hexaDigit >= 10) ? (hexaDigit - 10) + 'a' : hexaDigit + '0';
+
+            bit = 4;
+            block++;
+        }
+    }
+
+    halfOutputHexaTwosComplement[block] = '\0';
+}

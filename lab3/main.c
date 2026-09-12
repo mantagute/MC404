@@ -86,6 +86,50 @@ void formatBinaryLittleEndianOutput(char* halfOutput, int* finalOutputLength, ch
     *finalOutputLength = aux;
 }
 
+void formatHexaBigEndianOutput(char* halfOutput, int* finalOutputLength, char* finalOutput ) {
+    int aux = 0;
+
+    finalOutput[0] = '0';
+    finalOutput[1] = 'x';
+
+    aux = aux + 2;
+
+    for (int i = 0; i < 8; i++){
+        finalOutput[aux] = halfOutput[i];
+        aux++;
+    }
+
+    finalOutput[aux] = '\n';
+
+    aux++;
+
+    finalOutput[aux] = '\0';
+    
+    *finalOutputLength = aux;
+}
+
+void formatHexaLittleEndianOutput(char* halfOutput, int* finalOutputLength, char* finalOutput ) {
+    int aux = 0;
+
+    finalOutput[0] = '0';
+    finalOutput[1] = 'x';
+
+    aux = aux + 2;
+
+    for (int byte = 3; byte >= 0; byte--) {
+        for (int bit = 0; bit < 2; bit++) {
+            finalOutput[aux] = halfOutput[byte * 2 + bit];
+            aux++;
+        }
+    }
+
+    finalOutput[aux] = '\n';
+    aux++;
+    finalOutput[aux] = '\0';
+    
+    *finalOutputLength = aux;
+}
+
 int main(){
 
     char buffer[32];
@@ -107,6 +151,10 @@ int main(){
     char halfOutputBinaryTwosComplement[32];
 
     char finalOutputBinaryTwosComplement[36];
+
+    char halfOutputHexaTwosComplement[9];
+
+    char finalOutputHexaTwosComplement[12];
 
     int finalOutputLength = 0;
     
@@ -131,10 +179,17 @@ int main(){
 
     write(STDOUT_FD, (void*) finalOutputBinaryTwosComplement, finalOutputLength);
 
-
-
-
     /* binary -> hexadecimal */
+
+    binaryTwosComplementToHexa(halfOutputBinaryTwosComplement, halfOutputHexaTwosComplement);
+
+    formatHexaBigEndianOutput(halfOutputHexaTwosComplement, &finalOutputLength, finalOutputHexaTwosComplement);
+
+    write(STDOUT_FD, (void*) finalOutputHexaTwosComplement, finalOutputLength);
+
+    formatHexaLittleEndianOutput(halfOutputHexaTwosComplement, &finalOutputLength, finalOutputHexaTwosComplement);
+
+    write(STDOUT_FD, (void*) finalOutputHexaTwosComplement, finalOutputLength);
 
     return 0;
 }
