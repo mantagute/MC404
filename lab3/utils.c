@@ -14,8 +14,7 @@ int read(int __fd, const void *__buf, int __n){
     return ret_val;
 }
 
-void write(int __fd, const void *__buf, int __n)
-{
+void write(int __fd, const void *__buf, int __n) {
     __asm__ __volatile__(
     "mv a0, %0           # file descriptor\n"
     "mv a1, %1           # buffer \n"
@@ -28,8 +27,7 @@ void write(int __fd, const void *__buf, int __n)
     );
 }
 
-void exit(int code)
-{
+void exit(int code) {
     __asm__ __volatile__(
     "mv a0, %0           # return code\n"
     "li a7, 93           # syscall exit (64) \n"
@@ -41,8 +39,7 @@ void exit(int code)
 }
 
 
-void _start()
-{
+void _start(){
     int ret_code = main();
     exit(ret_code);
 }
@@ -79,7 +76,7 @@ void decimalToString(int integer, char *str) {
 
 int binaryInCharToDecimal(int start, char* buffer) {
     int result = 0;
-    for (int i = start ; i > 0 ; i--) {
+    for (int i = start ; i >= 0 ; i--) {
         if (buffer[i] - '0' != 0) {
             int aux = 1;
             for (int index = 0; index < start - i; index++) {
