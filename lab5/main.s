@@ -34,7 +34,7 @@ main:
     add a5, a1, a2 # soma o valor armazenado no registrador a1 com o valor armazenado no registrador a2 e armazena em a5. Representa o valor do primeiro numero
     add a6, a3, a4 # soma o valor armazenado no registrador a3 com o valor armazenado no registrador a4 e armazena em a6. Representa o valor do segundo numero.
 
-    mul a9, a5, a6 # numerador do calculo de mmc, armazenado em a9, para 2 numeros A e B armazenados em a5 e a6, respectivamente.
+    mul s1, a5, a6 # numerador do calculo de mmc, armazenado em s1, para 2 numeros A e B armazenados em a5 e a6, respectivamente.
 
     while: 
         
@@ -48,9 +48,9 @@ main:
 
     fim_while: 
     
-    mv a8, a5 # valor do MDC, armazenado em a8, corresponde ao valor anterior de A, antes da quebra do loop.
+    mv s0, a5 # valor do MDC, armazenado em s0, corresponde ao valor anterior de A, antes da quebra do loop.
 
-    divu a1, a9, a8 # valor do MMC, armazenado em a1, obtido pela multiplicacao entre A e B, armazenada em a9, dividida pelo MDC de A e B, armazenada em a8.
+    divu a1, s1, s0 # valor do MMC, armazenado em a1, obtido pela multiplicacao entre A e B, armazenada em s1, dividida pelo MDC de A e B, armazenada em s0.
 
     la t0, result # carrega o endereco do bufffer de output.
 
