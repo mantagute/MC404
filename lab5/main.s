@@ -13,7 +13,7 @@ main:
 
     la t0, input_address # carrega o endereco do buffer de input
 
-    lbu t1, 0(t0) # carrega o primeiro byte do buffer
+    lbu t1, 0(t0) # carrega o primeiro byte do buffer. Consulta com o github copilot.
     lbu t2, 1(t0) # carrega o segundo byte do buffer
 
     lbu t4, 3(t0) # carrega o quarto byte do buffer
@@ -44,7 +44,7 @@ main:
         mv a5, a6 # novo valor de A, a5, passa a ser o valor de B, a6.
         mv a6, a7 # novo valor de B, a6, passa a ser o valor do resto, a7.
 
-        j while # repete o loop.
+        j while # repete o loop. # entendimento de jal x j pelo gemini.
 
     fim_while: 
     
@@ -57,7 +57,7 @@ main:
     li t6, 48 # carrega o adicionador 48 ("0") no registrador t6.
     li t1, 10 # carrega o caractere '\n' no registrador t1.
 
-    sb t6, 0(t0) # preenche byte 0 do buffer de output com "0".
+    sb t6, 0(t0) # preenche byte 0 do buffer de output com "0". 
     sb t6, 1(t0) # preenche byte 1 do buffer de output com "0".
     sb t6, 2(t0) # preenche byte 2 do buffer de output com "0".
     sb t6, 3(t0) # preenche byte 3 do buffer de output com "0".
@@ -67,7 +67,7 @@ main:
 
     loop_decimal_to_string:
 
-        bltz t2, fim_loop_decimal_to_string # verifica se o valor armazenado no registrador t2 eh menor que 0, e nesse caso termina o loop.
+        bltz t2, fim_loop_decimal_to_string # verifica se o valor armazenado no registrador t2 eh menor que 0, e nesse caso termina o loop. Checagem com auxilio do github copilot.
 
         remu t5, a1, t3 # calcula o resto da divisao do valor inteiro armazenado no registrador a1 por 10, e armazena o resultado em t5.
         divu a1, a1, t3 # realiza a divisao do valor inteiro armazenado no registrador a1 por 10, e armazena o resultado em a1
