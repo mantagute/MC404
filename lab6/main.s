@@ -65,13 +65,15 @@ _start:
 
     la s0, input_buffer # carrega o endereco do buffer de input.
 
-    la s1, main_buffer # carrega o endereco o buffer de trabalho
+    la s1, main_buffer # ponteiro para o endereco do buffer de trabalho
+
+    mv t5, s1 # buffer de trabalho
 
     addi s3, a0, -1 # definicao do tamanho de bytes do array de input, sem considerar o \n. Mas ele considera os espacos.
 
     li t6, 0 # contador inicializado em 0, acompanhamento do byte de iteracao do buffer de input.
 
-    li t7, 0 # contador inicializado em 0, acompanhamento da quantidade de bytes no main buffer.
+    li s4, 0 # contador inicializado em 0, define quantidade de bytes no main buffer.
 
     char_to_number_array_loop:
 
@@ -86,27 +88,25 @@ _start:
 
             li t2, 10 # carrega multiplicador 10 no registrador t2.
 
-            addi t3, t0, -48 # convertendo de char para int. 
-            addi t4, t1, -48
+            addi t0, t0, -48 # convertendo de char para int. 
+            addi t1, t1, -48
 
-            mul t5, t5, t2
+            mul t3, t0, t2
 
-            add s4, t5, t4 # definicao do numero 
+            add t4, t3, t1 # definicao do numero 
 
-            sb s4, 0(s1) # preenche byte atual do main buffer com o numero encontrado
+            sb t4, 0(t5) # preenche byte atual do main buffer com o numero encontrado
 
             addi s0, s0, 3
 
-            addi s1, s1, 1
+            addi t5, t5, 1
 
         end_char_to_number_array:
 
-    addi t6, t6, 1
-    addi t7, t7, 1
+        addi t6, t6, 1
+        addi s4, s4, 1
 
     end_char_to_number_array_loop:
-
-
 
     # Return: array, n, iterations
 
