@@ -53,58 +53,56 @@ _start:
 
     li t3, 10 # carrega multiplicador 10 no registrador t3.
 
-    addi s0, t1, -48 # convertendo de char para int. 
+    addi t1, t1, -48 # convertendo de char para int. 
 
-    addi s1, t2, -48
+    addi t2, t2, -48
 
-    mul s0, s0, t3
+    mul t1, t1, t3
 
-    add s2, s0, s1 # definicao do numero de passos armazenado em s2.
+    add s0, t1, t2 # definicao do numero de passos armazenado em s0.
 
-    jal read_input_procedure
-
-    la s0, input_buffer # carrega o endereco do buffer de input.
+    addi t0, t0, 3 # avanca o endereco do buffer de input em 3 bytes, para pular o numero de passos e o \n.
 
     la s1, main_buffer # ponteiro para o endereco do buffer de trabalho
 
-    mv t5, s1 # buffer de trabalho
+    mv t4, s1 # ponteiro de escrita no buffer de trabalho
 
-    addi s3, a0, -1 # definicao do tamanho de bytes do array de input, sem considerar o \n. Mas ele considera os espacos.
+    addi s2, a0, -1 # definicao do tamanho de bytes do array de input, sem considerar o \n. Mas ele considera os espacos.
 
-    li t6, 0 # contador inicializado em 0, acompanhamento do byte de iteracao do buffer de input.
+    li t5, 3 # contador inicializado em 3, acompanhamento do byte de iteracao do buffer de input a partir do primeiro byte do array de numeros.
 
-    li s4, 0 # contador inicializado em 0, define quantidade de bytes no main buffer.
+    li s3, 0 # contador inicializado em 0, define quantidade de bytes no main buffer.
 
     char_to_number_array_loop:
 
-    beq s3, t6 end_char_to_number_array_loop
+        bge t5, s2, end_char_to_number_array_loop
     
         char_to_number_array: 
-        
-            beq s0, 32, end_char_to_number_array # verifica se encontramos o " " e, entao, finaliza conversao.
 
-            lbu t0, 0(s0) # carregando byte referente as dezenas do numero.
-            lbu t1, 1(s0) # carregando byte referente as unidades do numero.
+            lbu t1, 0(t0) # carregando byte referente as dezenas do numero.
+            lbu t2, 1(t0) # carregando byte referente as unidades do numero.
 
-            li t2, 10 # carrega multiplicador 10 no registrador t2.
+            li t6, 10 # carrega multiplicador 10 no registrador t2.
 
-            addi t0, t0, -48 # convertendo de char para int. 
-            addi t1, t1, -48
+            addi t1, t1, -48 # convertendo de char para int. 
+            addi t2, t2, -48
 
-            mul t3, t0, t2
+            mul t1, t1, t6
 
-            add t4, t3, t1 # definicao do numero 
+            add t6, t1, t2 # definicao do numero 
 
-            sb t4, 0(t5) # preenche byte atual do main buffer com o numero encontrado
+            sb t6, 0(t4) # preenche byte atual do main buffer com o numero encontrado
 
-            addi s0, s0, 3
+            addi t0, t0, 3
 
-            addi t5, t5, 1
+            addi t5, t5, 3
 
         end_char_to_number_array:
 
-        addi t6, t6, 1
-        addi s4, s4, 1
+        addi t4, t4, 1
+        addi s3, s3 , 1
+
+        j char_to_number_array_loop
 
     end_char_to_number_array_loop:
 
