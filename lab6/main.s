@@ -40,6 +40,33 @@ read_input_procedure:
     ecall
     ret
 
+diffusion_1d:
+    a0 # buffer
+    a1 # n
+    a2 # passos
+
+    beqz a2, diffusion_1d_end
+
+    la a3, aux_buffer # ponteiro para buffer auxiliar
+
+    execute_simultaion:
+
+        beqz a2, diffusion_1d_end
+
+        lbu t0, 0(a0) # carregando primeiro byte do main buffer e alocando,simetricamente, no aux buffer. cte
+        sb t0, 0(a3)
+
+        addi t1, a1, -1
+        add t2, a0, t1 # aponta para ultima posicao do main buffer
+        add t3, a3, t1 # aponta para ultima posicao do aux buffer
+
+        lbu t0, 0(t2) # carregando ultimo byte do main buffer e alocando, simetricamente, no aux buffer. cte
+        sb t0, 0(t3)
+
+
+diffusion_1d_end:
+    ret
+
 _start:
 
     # read from Linux stdin
@@ -106,7 +133,11 @@ _start:
 
     end_char_to_number_array_loop:
 
-    # Return: array, n, iterations
+    # Return: array, n, iterations --- s1, s3, s0
+
+    mv a0, s1 # buffer de trabalho
+    mv a1, s3 # tamanho do buffer
+    mv a2, s0 # passos 
 
     # execute a diffusion_1d
     # Uses: array, n, iterations
