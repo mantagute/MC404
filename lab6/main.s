@@ -53,16 +53,80 @@ diffusion_1d:
 
         beqz a2, diffusion_1d_end
 
-        lbu t0, 0(a0) # carregando primeiro byte do main buffer e alocando,simetricamente, no aux buffer. cte
-        sb t0, 0(a3)
+        lbu s5, 0(a0) # carregando primeiro byte do main buffer e alocando,simetricamente, no aux buffer. cte
+        sb s5, 0(a3)
 
-        addi t1, a1, -1
-        add t2, a0, t1 # aponta para ultima posicao do main buffer
-        add t3, a3, t1 # aponta para ultima posicao do aux buffer
 
-        lbu t0, 0(t2) # carregando ultimo byte do main buffer e alocando, simetricamente, no aux buffer. cte
-        sb t0, 0(t3)
+        addi s6, a1, -1
+        add t2, a0, s6 # aponta para ultima posicao do main buffer
+        add t3, a3, s6 # aponta para ultima posicao do aux buffer
 
+        lbu s5, 0(t2) # carregando ultimo byte do main buffer e alocando, simetricamente, no aux buffer. cte
+        sb s5, 0(t3)
+
+        li t4, 1 # index
+
+        while:
+            
+            beq t4, s6, end_while # finaliza se percorremos todo o main buffer
+
+
+            mv t6, a0 # copia do main buffer - para trabalho
+            mv t3, a3 # copia do aux buffer - para trabalho
+
+            add t6, t6, t4 # salto para o index atual 
+            add t3, t3, t4
+
+
+            lbu t0, 0(t6) # v[i] - center
+            lbu t1, -1(t6) # v[i-1] - left
+            lbu t5, 1(t6) # v[i+1] - right
+
+
+            add t1, t1, t5 # soma do anterior com o futuro.
+
+            li s8, -2
+
+            mul t5, t0, s8 # atual com contribuicao maior e negativa
+
+            add t1, t1, t5 # difference
+
+            srai t1, t1, 2 # change
+
+            add t0, t0, t1 # new value 
+
+            sb t0, 0(t3) # carrega no index atual do buffer de trabalho
+
+            addi t4, t4, 1 # index++
+        
+            j while
+
+        end_while
+        
+        li t4, 1 # start no primeiro byte nao constante
+
+        copy_loop:
+
+            beq t4, s6, end_copy_loop
+
+            mv t3, a3 # origem
+            add t3, t3, t4
+
+            mv t6, a0 # destino 
+            add t6, t6, t4
+
+            lbu t0, 0(t3)
+            sb t0, 0(t6) 
+
+            addi t4, t4, 1
+
+            j copy_loop
+
+        end_copy_loop:
+
+        addi a2, a2, -1 # diminui passos a serem dados
+
+        j execute_simulation
 
 diffusion_1d_end:
     ret
