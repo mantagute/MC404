@@ -107,9 +107,9 @@ write_input_procedure:
     ret
 
 diffusion_1d:
-    a0 # buffer
-    a1 # n
-    a2 # passos
+    # a0  buffer
+    # a1  n
+    # a2  passos
 
     beqz a2, diffusion_1d_end
 
@@ -167,7 +167,7 @@ diffusion_1d:
         
             j while
 
-        end_while
+        end_while:
         
         li t4, 1 # start no primeiro byte nao constante
 
