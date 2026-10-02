@@ -96,11 +96,14 @@ write_input_procedure:
 
     end_format_output_loop:
 
+    li t5, 10
+    sb t5, -1(t0) # troca o ultimo espaco por '\n'
+
     li a0, 1            # file descriptor = 1 (stdout)
     la a1, output_buffer       # buffer
 
     li t6, 3
-    mul a2, t1, t6 # tamanho do buffer de output
+    mul a2, t1, t6 # tamanho do buffer de output 
 
     li a7, 64           # syscall write (64)
     ecall
@@ -115,7 +118,7 @@ diffusion_1d:
 
     la a3, aux_buffer # ponteiro para buffer auxiliar
 
-    execute_simultaion:
+    execute_simulation:
 
         beqz a2, diffusion_1d_end
 
@@ -224,39 +227,33 @@ _start:
 
     mv t4, s1 # ponteiro de escrita no buffer de trabalho
 
-    addi s2, a0, -1 # definicao do tamanho de bytes do array de input, sem considerar o \n. Mas ele considera os espacos.
-
-    li t5, 3 # contador inicializado em 3, acompanhamento do byte de iteracao do buffer de input a partir do primeiro byte do array de numeros.
-
     li s3, 0 # contador inicializado em 0, define quantidade de bytes no main buffer.
 
     char_to_number_array_loop:
+        
+        char_to_number_array:
 
-        bge t5, s2, end_char_to_number_array_loop
-    
-        char_to_number_array: 
+        lbu t1, 0(t0) # Carrega o caracter atual do buffer
 
-            lbu t1, 0(t0) # carregando byte referente as dezenas do numero.
-            lbu t2, 1(t0) # carregando byte referente as unidades do numero.
+        li t6, 48
 
-            li t6, 10 # carrega multiplicador 10 no registrador t2.
+        blt t1, t6, end_char_to_number_array_loop 
 
-            addi t1, t1, -48 # convertendo de char para int. 
-            addi t2, t2, -48
+        lbu t2, 1(t0) # carregando byte referente as unidades do numero.
 
-            mul t1, t1, t6
+        li t6, 10 # carrega multiplicador 10 no registrador t6.
 
-            add t6, t1, t2 # definicao do numero 
+        addi t1, t1, -48 # convertendo de char para int. 
+        addi t2, t2, -48
 
-            sb t6, 0(t4) # preenche byte atual do main buffer com o numero encontrado
+        mul t1, t1, t6
 
-            addi t0, t0, 3
+        add t6, t1, t2 # definicao do numero 
 
-            addi t5, t5, 3
+        sb t6, 0(t4) # preenche byte atual do main buffer com o numero encontrado
 
-        end_char_to_number_array:
-
-        addi t4, t4, 1
+        addi t0, t0, 3 
+        addi t4, t4, 1 
         addi s3, s3 , 1
 
         j char_to_number_array_loop
