@@ -40,6 +40,72 @@ read_input_procedure:
     ecall
     ret
 
+write_input_procedure:
+
+    la t0, output_buffer # ponteiro para buffer de output
+    mv t1, s3 # tamanho do main buffer
+    mv t2, s1 # ponteiro para main buffer 
+
+    li t3, 0 # index
+
+    format_output_loop:
+
+        beq t3, t1, end_format_output_loop
+
+        lbu t4, 0(t2) # carrega byte atual do main buffer
+
+        li t5, 10
+
+        bge t4, t5, greater_than_10
+
+        li t5, 48
+        
+        sb t5, 0(t0) # preenche o byte do digito das dezenas com "0"
+
+        addi t4, t4, 48 # converte de int para char
+
+        sb t4, 1(t0) # preenche o byte do digito das unidades com o valor do main buffer
+
+        j continue
+
+        greater_than_10:
+
+        li t6, 10
+
+        div t5, t4, t6 # calcula digito das dezenas 
+
+        rem t4, t4, t6 # calcula digito das unidades
+
+        addi t5, t5, 48 # int to char
+        addi t4, t4, 48
+
+        sb t5, 0(t0)
+        sb t4, 1(t0)
+
+        continue: 
+
+        li t5, 32 # carrega o char " ".
+
+        sb t5, 2(t0) # preenche o byte com espaco.
+
+        addi t2, t2, 1
+        addi t0, t0, 3 # output do buffer posui numero ocupando 2 bytes e um espaco.
+        addi t3, t3, 1
+
+        j format_output_loop
+
+    end_format_output_loop:
+
+    li a0, 1            # file descriptor = 1 (stdout)
+    la a1, output_buffer       # buffer
+
+    li t6, 3
+    mul a2, t1, t6 # tamanho do buffer de output
+
+    li a7, 64           # syscall write (64)
+    ecall
+    ret
+
 diffusion_1d:
     a0 # buffer
     a1 # n
@@ -208,7 +274,7 @@ _start:
     jal diffusion_1d
 
     # write on Linux stdout
-    # Uses: array, n
+    # Uses: array, n --- s1, s3 
     jal write_input_procedure
 
     # syscall exit
