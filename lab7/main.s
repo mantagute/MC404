@@ -42,8 +42,23 @@ _start:
     jal char_to_number_coordinates_loop # lê TC
     mv s6, s4 # salva o valor de TC
 
-  # TODO: Implementar o cálculo das distâncias
-  jal calculate_distances
+# ajuda de gemini para entendimento de chamada de funcoes de calculo e distancia.
+
+    mv a0, s8 # TA
+    jal calculate_distances
+    mv s0, a0 # dA
+
+    mv a0, s7 # TB
+    jal calculate_distances
+    mv s1, a0 # dB
+
+    mv a0, s6 # TC
+    jal calculate_distances
+    mv s2, a0 # dC
+
+    jal define_coordinates
+    mv s3, a0 # X
+    mv s4, a1 # Y
 
   # TODO: Converter os resultados de X e Y (inteiros) de volta
   # jal write
@@ -177,9 +192,42 @@ read:
     ecall
     ret
 
-calculate_distances:
-    
-    
+calculate_distances:    
+
+    li s4, 3 # valor da velocidade em 10m/ nanosegundos.
+    li t6, 10 # divisor 10
+    li s5, 0 # variavel que armazena a diferenca entre o tempo de recepcao e envio.
+
+    sub s5, s9, a0 # deltat
+    mul t0, s4, s5 
+    div t0, t0, t6 # normaliza para m/s
+
+    mv a0, t0 # retorna a distancia em a0
 
 end_calculate_distances:
+    ret
+
+define_coordinates:
+
+    mul t0, s0, s0 # dA*dA
+    mul t1, s10, s10 # YB*YB
+    mul t2, s1, s1 # dB*dB
+    mul t4, s2, s2 # dC*dC
+    add t3, t0, t1 
+    sub t3, t3, t2 # numerator
+
+    li t1, 2 # multiplicador 2
+    mul t2, s10, t1 # 2*YB
+    div t3, t3, t2 # defines Y
+
+    mul t5, s11, s11 # XC*XC
+    add t6, t0, t5 # dA*dA + XC*XC
+    sub t6, t6, t4 # dA*dA + XC*XC - dC*dC
+    mul t2, s11, t1 # 2*XC
+    div t6, t6, t2 # defines X
+
+    mv a0, t6 # retorna X em a0
+    mv a1, t3 # retorna Y em a1
+
+end_define_coordinates:
     ret
