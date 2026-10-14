@@ -90,7 +90,13 @@ char_to_number_coordinates_loop:
 
     lb s2, 0(t0) # Carrega o caractere que define sinal do numero
 
-    bne s2, s1, is_negative
+    # ajuda de gemini para debug, nao me recordava que o tempo vinha sem sinal
+
+    li t5, 45 # char '-'
+    beq s2, t5, is_negative
+
+    beq s2, s1, is_positive
+    addi t0, t0, -1 # se não tem sinal, compensa o primeiro avanço de is_positive (blindagem no caso de ler o tempo)
 
     is_positive: 
 
