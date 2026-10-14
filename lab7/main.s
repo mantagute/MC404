@@ -60,12 +60,27 @@ _start:
     mv s3, a0 # X
     mv s4, a1 # Y
 
-  # TODO: Converter os resultados de X e Y (inteiros) de volta
-  # jal write
+    la t0, output_buffer 
 
-  li a0, 0
-  li a7, 93                   # syscall de exit (93)
-  ecall
+    mv a0, s3
+    jal number_to_char_coordinates_loop
+
+    li t5, 32 # char ' '
+    sb t5, 0(t0)
+    addi t0, t0, 1
+
+    mv a0, s4
+    jal number_to_char_coordinates_loop
+
+    li t5, 10 # char '\n'
+    sb t5, 0(t0)
+    addi t0, t0, 1
+
+    jal write
+
+    li a0, 0
+    li a7, 93 # syscall de exit (93)
+    ecall
 
 char_to_number_coordinates_loop:
 
@@ -231,3 +246,70 @@ define_coordinates:
 
 end_define_coordinates:
     ret
+
+write:
+
+    li a0, 1             # stdout = 1
+    la a1, output_buffer # ponteiro para buffer
+    li a2, 12            # tamanho do buffer
+    li a7, 64            # syscall write (64)
+    ecall
+    ret 
+
+number_to_char_coordinates_loop:
+
+    li t4, 10 # base 10
+    li s3, 48 # char '0'
+
+    blt a0, zero, negative_number
+
+    positive_number:
+
+        li t5, 43 # char '+'
+        sb t5, 0(t0) 
+        addi t0, t0, 1 
+        
+        j digits_write
+
+    negative_number:
+
+        li t5, 45 # char '-'
+        sb t5, 0(t0)
+        addi t0, t0, 1
+        li t6, -1
+        mul a0, a0, t6 # a0 = -a0 para extracao dos digitos universal
+
+    digits_write: 
+
+        li t1, 3 # index
+
+        digit_write_loop:
+
+            li t2, 1 # multiplicador
+            mv t6, t1 # index local
+
+            define_OG_write:
+
+                ble t6, zero, end_define_OG_write
+                mul t2, t2, t4
+                addi t6, t6, -1
+
+                j define_OG_write
+
+            end_define_OG_write:
+
+            div t5, a0, t2 # pega o MSB
+            rem a0, a0, t2 # resto fica em a0 para proximo digito
+
+            add t5, t5, s3 # converte int para char
+
+            sb t5, 0(t0)
+            addi t0, t0, 1 
+        
+        end_digit_write_loop:
+
+        addi t1, t1, -1 # reduz indice global
+        bge t1, zero, digit_write_loop
+
+    ret
+
