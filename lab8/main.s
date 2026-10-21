@@ -113,10 +113,6 @@ char_to_fixed_point_notation_loop:
 
             j is_negative
 
-        go_to_next_number:
-
-            addi t0, t0, 1 # avanca o ponteiro do buffer de input pula ' ' ou '\n'
-
         fractional_area: 
 
             addi t0, t0, 1 # # avanca o ponteiro do buffer de input pula '.'
