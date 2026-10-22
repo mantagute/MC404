@@ -26,6 +26,8 @@ _start:
     li s8, 10
 
     li s7, '.'
+
+    li s6, 0 # contador de quantidade de numeros
     
 char_to_fixed_point_notation_loop:
 
@@ -157,6 +159,7 @@ char_to_fixed_point_notation_loop:
 
                 sw a0, 0(a6)
                 addi a6, a6, 4 # avanca para posicao de insercao do proximo inteiro no vetor de numero
+                addi s6, s6, 1 # incrementa contador da quantidade de numeros
 
         lb t2, 0(t0)
 
@@ -170,6 +173,54 @@ char_to_fixed_point_notation_loop:
         j char_to_fixed_point_notation_loop
 
 end_char_to_fixed_point_notation_loop:
+
+insertion_sort: # algoritmo de insertion sort extraido em C por google AI Preview
+
+    li t1, 1 # 
+    
+    for:
+
+        bge t1, s6, end_for
+        
+        slli t2, t1, 2
+
+        add t2, a6, t2
+
+        lw t3, 0(t2) # key = arr[i]
+
+        addi t4, t1, -1  # j = i - 1
+
+        while: 
+
+            blt t4, zero, end_while
+
+            slli t5, t4, 2
+
+            add t5, a6, t5
+
+            lw t6, 0(t5)
+
+            bge t3, t6, end_while
+
+            sw t6, 4(t5) # arr[j + 1] = arr[j]
+
+            addi t4, t4, -1 # j = j - 1   
+
+            j while
+
+        end_while:
+
+        addi t4, t4, 1 # j = j + 1
+        slli t5, t4, 2 # multiplica índice por 4
+        
+        add t5, a6, t5 
+
+        addi t1, t1, 1 # i++
+        
+        sw t3, 0(t5) # arr[j + 1] = key      
+
+        j for
+    end_for:
 
 
 read:
