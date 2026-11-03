@@ -111,34 +111,108 @@ loop_iterations:
             beq t3, s3, edge_case
             beq t4, s2, edge_case
 
-
+            lw a1, 0(t5)  # current cell
+            
             sub t0, t5, s6 
             lw a0, 0(t0) # N
-
             add t0, t5, s6 
-            lw a1, 0(t0) # S
-
+            lw a5, 0(t0) # S
             lw a2, -4(t5) # W
             lw a3, 4(t5) # E
 
             srli a4, a0, 20 # pressure_north
-            srli a5, a1, 20 # pressure_south
+            srli t2, a5, 20 # pressure_south
+
+            sub a4, a4, t2  # pressure_north - pressure_south
+            srai a4, a4, 4  # grad pressure in y
+
             srli a6, a2, 20 # pressure_west
-            srli a7, a3, 20 # pressure_east
+            srli t2, a3, 20 # pressure_east
+
+            sub a6, a6, t2  # pressure_west - pressure_east
+            srai a6, a6, 4  # gradient pressure in x
+
 
             slli t0, a0, 12 
             srai t0, t0, 22 # vx_north
+            slli a0, a0, 22 
+            srai a0, a0, 22 # vy_north
 
-            slli t2, a1, 12
+            slli t2, a5, 12
             srai t2, t2, 22 # vx_south
+            slli a5, a5, 22
+            srai a5, a5, 22 # vy_south
 
             slli s0, a2, 12
             srai s0, s0, 22 # vx_west
+            slli a2, a2, 22
+            srai a2, a2, 22 # vy_west
 
             slli s1, a3, 12
             srai s1, s1, 22 # vx_east
+            slli a3, a3, 22
+            srai a3, a3, 22 # vy_east
 
 
+            add t0, t0, t2 # vx_north + vx_south
+            add t0, t0, s0 # + vx_west
+            add t0, t0, s1 # + vx_east
+            srai t0, t0, 2 # average vx
+
+            add a0, a0, a5 # vy_north + vy_south
+            add a0, a0, a2 # + vy_west
+            add a0, a0, a3 # + vy_east
+            srai a0, a0, 2 # average vy
+
+            slli a2, a1, 12
+            srai a2, a2, 22 # vx atual
+
+            slli a3, a1, 22
+            srai a3, a3, 22 # vy atual
+
+            sub t0, t0, a2 # difference vx
+            sub a0, a0, a3 # difference vy
+
+            sra t0, t0, s8
+            sra a0, a0, s8
+            
+            add a2, a2, t0 
+            add a2, a2, a6 # new vx
+
+            add a3, a3, a0 
+            add a3, a3, a4 # new vy
+
+            li t0, 511
+            li t2, -512
+
+            bge a2, t2, vx_min_ok
+            li a2, -512
+
+            vx_min_ok:
+                ble a2, t0, vx_max_ok
+                li a2, 511
+                
+            vx_max_ok:
+                bge a3, t2, vy_min_ok
+                li a3, -512
+                    
+                vy_min_ok:
+                    ble a3, t0, pack_it
+                    li a3, 511
+
+        pack_it: 
+            andi a2, a2, 0x3FF # vx limpo
+            andi a3, a3, 0x3FF # vy limpo
+
+            slli a2, a2, 10
+
+            srli a1, a1, 20
+            slli a1, a1, 20
+
+            or a1, a1, a2
+            or a1, a1, a3
+
+            sw a1, 0(t6)
 
             j next_cell
 
