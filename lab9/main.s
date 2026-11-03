@@ -75,6 +75,97 @@ _start:
     
     end_get_data_loop:
 
+srli s8, s8, 5 # k
+
+la s4, number_buffer 
+la s5 , aux_number_buffer
+
+addi s3, s11, -1
+addi s2, s10, -1
+
+li t1, 0 # iteration counter
+
+loop_iterations:
+
+    bge t1, s9, end_iterations_loop
+
+    mv t5, s4 
+    mv t6, s5
+
+    li t3, 0 # current lines processed
+
+    slli s6, s10, 2 # one row up or down in bytes
+
+    loop_lines:
+    
+        bge t3, s11, end_loop_lines
+
+        li t4, 0 # current columns processed
+
+        loop_columns:
+        
+            bge t4, s10, end_loop_columns
+
+            beqz t3, edge_case
+            beqz t4, edge_case
+            beq t3, s3, edge_case
+            beq t4, s2, edge_case
+
+
+            sub t0, t5, s6 
+            lw a0, 0(t0) # N
+
+            add t0, t5, s6 
+            lw a1, 0(t0) # S
+
+            lw a2, -4(t5) # W
+            lw a3, 4(t5) # E
+
+            srli a4, a0, 20 # pressure_north
+            srli a5, a1, 20 # pressure_south
+            srli a6, a2, 20 # pressure_west
+            srli a7, a3, 20 # pressure_east
+
+            slli t0, a0, 12 
+            srai t0, t0, 22 # vx_north
+
+            slli t2, a1, 12
+            srai t2, t2, 22 # vx_south
+
+            slli s0, a2, 12
+            srai s0, s0, 22 # vx_west
+
+            slli s1, a3, 12
+            srai s1, s1, 22 # vx_east
+
+
+
+            j next_cell
+
+            edge_case: # sem alterar
+                lw a0, 0(t5)
+                sw a0, 0(t6)
+
+            next_cell:
+                addi t5, t5, 4
+                addi t6, t6, 4
+                addi t4, t4, 1
+                j loop_columns
+
+        end_loop_columns:
+            addi t3, t3, 1
+            j loop_lines
+
+    end_loop_lines:
+        mv t0, s4 # aux_number_buffer becomes number_buffer
+        mv s4, s5 # number_buffer becomes aux_number_buffer
+        mv s5, t0
+
+        addi t1, t1, 1
+        j loop_iterations
+
+end_iterations_loop:
+
 
 char_to_decimal:
 
