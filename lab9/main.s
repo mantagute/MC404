@@ -240,6 +240,77 @@ loop_iterations:
 
 end_iterations_loop:
 
+la a5, output_buffer
+li a7, ' '
+li a6, '\n'
+li s0, '0'
+li s1, 'x'
+
+li t3, 0 # current line
+
+out_loop_lines:
+    
+    bge t3, s11, end_out_loop_lines
+    
+    li t4, 0 # current column
+
+    out_loop_columns:
+        bge t4, s10, end_out_loop_columns
+
+        lw a0, 0(s4)
+        
+        sb s0, 0(a5)
+        sb s1, 1(a5)
+        addi a5, a5, 2
+
+        li t2, 0 # current digit
+        li t5, 8
+
+        binary_to_hex_loop:
+            bge t2, t5, end_binary_to_hex_loop
+
+            srli t1, a0, 28 # bloco formador de digito uso de ia(gemini) para entendimento da formacao e trabalho nesse bloco. 
+            slli a0, a0, 4 
+
+            li t0, 9
+            bge t0, t1, digit_to_char
+
+            addi t1, t1, 55 # to letter
+            j store_it
+
+            digit_to_char:
+                addi t1, t1, 48
+            
+            store_it:
+                sb t1, 0(a5)
+                addi a5, a5, 1
+                addi t2, t2, 1
+                j binary_to_hex_loop
+
+        end_binary_to_hex_loop:
+            beq t4, s2, end_line
+
+            sb a7, 0(a5) # " "
+            j next_column
+
+            end_line:
+                sb a6, 0(a5) # "\n"
+            
+            next_column:
+                addi a5, a5, 1
+                addi t4, t4, 1
+                addi s4, s4, 4
+                j out_loop_columns
+
+        end_out_loop_columns:
+            addi t3, t3, 1
+            j out_loop_lines
+
+end_out_loop_lines:
+    jal write
+    li a0, 0
+    li a7, 93 # exit
+    ecall
 
 char_to_decimal:
 
