@@ -68,7 +68,62 @@ gets:
         sb zero, 0(t0) # '\n' -> '\0'
         mv a0, t3
         ret
+
 atoi:
 
+    mv t0, a0 # ponteiro para string
+
+    skip_whitespace:
+        lbu t1, 0(t0)
+
+        li t2, 32 # ' '
+        beq t2, t1, next_char
+        li t2, 9 # '\t'
+        blt t1, t2, check_sign     
+        li t2, 13 # '\r'           
+        ble t1, t2, next_char 
+
+        j check_sign               
+
+    next_char:
+        addi t0, t0, 1
+        j skip_whitespace
+
+    check_sign:                  
+        li t3, 1
+
+        li t2, 45 # '-'
+        beq t1, t2, atoi_negative  
+        li t2, 43 # '+'
+        bne t1, t2, atoi_setup     
+        addi t0, t0, 1
+        j atoi_setup
+    
+    atoi_negative:
+        li t3, -1 # negative flag
+        addi t0, t0, 1
+
+    atoi_setup:                     
+        li t4, 0 # result
+
+    atoi_get_number:
+        lbu t1, 0(t0)
+        
+        li t5, 48 # '0'
+        blt t1, t5, atoi_end      
+        li t5, 57 # '9'
+        blt t5, t1, atoi_end
+
+        addi t1, t1, -48 # char to int 
+        li t5, 10
+        mul t4, t4, t5 
+        add t4, t4, t1
+
+        addi t0, t0, 1
+        j atoi_get_number          
+
+    atoi_end:                    
+        mul a0, t4, t3
+        ret
 
 
