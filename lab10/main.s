@@ -126,4 +126,67 @@ atoi:
         mul a0, t4, t3
         ret
 
+itoa:
+    
+    mv t0, a1 # buffer de trabalho
+
+    bnez a0, standard_itoa
+    li t1, 48 # '0'
+    sb t1, 0(t0)
+    sb zero, 1(t0)
+    mv a0, a1
+
+    ret
+
+    standard_itoa:
+
+    li t1, 10
+
+    bne a2, t1, itoa_count_setup
+    bge a0, zero, itoa_count_setup
+
+    li t1, 45 # "-"
+    sb t1, 0(t0)
+    addi t0, t0, 1
+    li t5, -1
+    mul a0, a0, t5 # trabalhar com o valor negativo
+
+    itoa_count_setup:
+        mv t1, a0 
+        li t2, 0 # contador de digitos
+
+    itoa_count_loop:
+        beqz t1, itoa_write_setup
+        divu t1, t1, a2
+        addi t2, t2, 1
+        j itoa_count_loop
+
+    itoa_write_setup:
+        add t0, t0, t2 # array[-1]
+        sb zero, 0(t0)
+
+    itoa_write_loop:
+        beqz a0, end_itoa
+        addi t0, t0, -1 # populando o array de tras para frente para nao precisar inverter
+        remu t3, a0, a2
+        divu a0, a0, a2
+
+        li t4, 10
+        blt t3, t4, itoa_unit
+
+        addi t3, t3, 55
+        j itoa_store
+
+        itoa_unit:
+            addi t3, t3, 48 # int to char 
+        
+        itoa_store:
+            sb t3, 0(t0)
+            j itoa_write_loop
+        
+    end_itoa:
+        mv a0, a1
+        ret
+
+
 
