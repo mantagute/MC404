@@ -276,11 +276,16 @@ loop_sqrt:
     addi t2, t2, -1             # Diminui o contador de iterações
     bnez t2, loop_sqrt          # Se não chegou a zero, repete o loop
 
+    mul t1, t0, t0 
+    ble t1, a0, sqrt_ok
+    addi t0, t0, -1 # floor
+
+sqrt_ok:
     mv a0, t0                   # Coloca o resultado final em a0
 
 sqrt_end:
     ret
-
+    
 means:
     beqz a2, means_edge_case
     li t0, 0 # counter
