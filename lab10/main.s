@@ -220,3 +220,33 @@ Huffman:
         sb zero, 0(a1)
         ret
 
+min:
+    mv t0, a0 # buffer de trabalho
+
+    lw t2, 0(t0)
+    addi t0, t0, 4
+    li t1, 1 # counter
+    li t4, 0 # min_index
+
+    min_loop:
+
+        bge t1, a1, end_min
+
+        lw t3, 0(t0)
+
+        blt t2, t3, next
+
+        mv t2, t3
+        mv t4, t1
+
+    next:
+        addi t0, t0, 4
+        addi t1, t1, 1
+        j min_loop
+
+    end_min:
+        mv a0, t4
+        ret
+
+
+
