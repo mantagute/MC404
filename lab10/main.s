@@ -188,5 +188,35 @@ itoa:
         mv a0, a1
         ret
 
+Huffman:
 
+    mv t0, a2 # buffer de trabalho
+
+    huffman_iterate:
+        lb t1, 0(a0)
+        beqz t1, end_huffman
+        li t5, 48 # '0'
+        beq t1, t5, go_left
+
+        lw t0, 8(t0)
+        j check_val
+
+
+        go_left:
+            lw t0, 4(t0)
+
+        check_val:
+            lw t3, 0(t0)
+            beqz t3, next_node
+            sb t3, 0(a1)
+            addi a1, a1, 1
+            mv t0, a2
+
+            next_node:
+                addi a0, a0, 1
+                j huffman_iterate
+    
+    end_huffman:
+        sb zero, 0(a1)
+        ret
 
