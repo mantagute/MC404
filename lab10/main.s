@@ -280,3 +280,33 @@ loop_sqrt:
 
 sqrt_end:
     ret
+
+means:
+    beqz a2, means_edge_case
+    li t0, 0 # counter
+    li t1, 0 # somador 
+    mv t2, a1
+
+    means_loop:
+
+        bge t0, a2, end_means_loop
+
+        lw t3, 0(t2)
+        addi t2, t2, 4 # ajuda de gemini para entender a associacao entre buffer de posicoes e de valores
+        slli t3, t3, 2
+        add t3, a0, t3
+        lw t4, 0(t3)
+        add t1, t1, t4
+
+        addi t0, t0, 1
+        j means_loop
+
+    end_means_loop:
+        div a0, t1, a2
+        j end_means
+
+    means_edge_case:
+        mv a0, a2
+
+    end_means:
+        ret
