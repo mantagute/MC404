@@ -2,6 +2,7 @@
 input_file: .asciz "mapa.pgm"
 
 buffer:       .space 4109   # 13 bytes header + 4096 bytes pixels
+output: .space 8
 
 .text
 .globl _start
@@ -69,8 +70,36 @@ _start:
             j loop_y
 
         end_painting:
-            li a7, 93
-            ecall
+            mv a0, s3 # numero de areas
+            la t1, output
+            mv a1, t1
+            li a2, 10 # base decimal
+            jal itoa
+
+            mv t0, a0
+            li t2, 0
+
+    output_loop: 
+        lbu t1, 0(t0)
+
+        beqz t1, end_output_loop
+
+        addi t0, t0, 1
+        addi t2, t2, 1
+
+        j output_loop
+
+    end_output_loop:
+        li t4, 10
+        sb t4, 0(t0) # '\n' no fim da string
+        addi t2, t2, 1
+        la a0, output
+        mv a1, t2 # tamanho do buffer
+        jal write
+
+    li a0, 0
+    li a7, 93
+    ecall
 
 floodfill: 
     # a0 = x
@@ -197,3 +226,13 @@ itoa:
     end_itoa:
         mv a0, a1
         ret
+
+write: 
+    # a0 = endereco do buffer
+    # a1 = tamanho
+    mv a2, a1
+    mv a1, a0
+    li a0, 1
+    li a7, 64
+    ecall
+    ret
