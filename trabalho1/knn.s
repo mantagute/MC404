@@ -103,6 +103,7 @@ _start:
     end_samples_loop:       
         mv a0, s7
         mv a1, s5
+        mv a2, s0
         jal ra, sort_samples
 
     lw t0, 0(s7)
@@ -512,19 +513,26 @@ calculate_distance:
         addi sp, sp, 32
         ret
 
-swap:
-    lw t0, 0(a0)
-    lw t1, 4(a0)
+move_min:
+    beq a0, a1, end_move_min
+    lw t0, 0(a1)
+    lw t1, 4(a1)
 
-    lw t2, 0(a1)
-    lw t3, 4(a1)
+    shift_loop:
+        bleu a1, a0, end_shift
+        lw t2, -8(a1)
+        lw t3, -4(a1)
+        sw t2, 0(a1)
+        sw t3, 4(a1)
+        addi a1, a1, -8
+        j shift_loop
 
-    sw t2, 0(a0)
-    sw t3, 4(a0)
+    end_shift:
+        sw t0, 0(a0)
+        sw t1, 4(a0)
 
-    sw t0, 0(a1)
-    sw t1, 4(a1)
-    ret
+    end_move_min:
+        ret
 
 find_min:
     mv t0, a0
@@ -562,29 +570,25 @@ sort_samples:
 
     mv s0, a0
     mv s1, a1 # falta ordenar 
+    mv s2, a2 # precisa apenas dos k menores
 
     sort_loop:
-        li t0, 1 # index = 1
+        blez s2, end_sort
+        li t0, 1
         ble s1, t0, end_sort
 
         mv a0, s0
         mv a1, s1
         jal ra, find_min
 
-        mv s2, a0
+        mv a1, a0
+        mv a0, s0
+        jal ra, move_min
         
-        slide_loop:
-            bleu s2, s0, next_slot
-            addi a0, s2, -8
-            mv a1, s2
-            jal ra, swap
-            addi s2, s2, -8
-            j slide_loop
-        
-        next_slot:
-            addi s0, s0, 8
-            addi s1, s1, -1
-            j sort_loop
+        addi s0, s0, 8
+        addi s1, s1, -1
+        addi s2, s2, -1
+        j sort_loop
 
     end_sort:
         lw ra, 12(sp)
