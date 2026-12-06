@@ -64,10 +64,132 @@ _start:
         j input_loop
 
     end_input_loop:
-        mv a0, s0
-        lw a1, 0(s6)
 
-    jal ra, print_result
+    slli t0, s5, 4 
+
+    sub sp, sp, t0
+
+    mv s7, sp # buffer de distancias 
+
+    addi s8, s3, 4 # flor 0
+
+    slli s9, s4, 2 # bytes por amostra
+
+    addi s9, s9, 1
+
+    mv s1, s7 # worker buffer
+
+    li s2, 0 # contador de flores
+
+    samples_loop:
+
+        bge s2, s5, end_samples_loop
+
+        mv a0, s8
+        mv a1, s6
+        mv a2, s4
+        jal ra, calculate_distance
+
+        sw a0, 0(s1)
+        add s8, s8, s9
+
+        lbu t0, -1(s8) # classe 
+        sw t0, 4(s1)
+
+        addi s1, s1, 8
+        addi s2, s2, 1
+        j samples_loop
+    
+    end_samples_loop:       
+        mv a0, s7
+        mv a1, s5
+        jal ra, sort_samples
+
+    lw t0, 0(s7)
+
+    beqz t0, match
+
+    addi sp, sp, -1024
+    mv s8, sp
+
+    li t6, 256
+    li t5, 0
+    mv t4, s8
+
+    zero_loop:
+
+        bge t5, t6, end_zero
+        sw zero, 0(t4)
+
+        addi t4, t4, 4
+        addi t5, t5, 1
+        j zero_loop
+    
+    end_zero:
+        li s9, 0 # peso total
+        mv s1, s7 # candidatos
+        li s2, 0 # counter
+
+        weights_loop:
+            bge s2, s0, end_weights
+            li a0, 256
+            lw a1, 0(s1)
+
+            jal ra, q_div
+
+            add s9, s9, a0
+            
+            lw t0, 4(s1)
+            slli t0, t0, 2
+            add t0, s8, t0
+            lw t1, 0(t0)
+            add t1, t1, a0
+            sw t1, 0(t0)
+
+            addi s1, s1, 8
+            addi s2, s2, 1
+            j weights_loop
+
+        end_weights:
+            li s1, 0 # best
+            li s2, -1000 # biggest weight
+            li t0, 0 # current class 
+            li t1, 256 # max to iterate 
+            mv t2, s8 
+
+        winner_loop:
+            bge t0, t1, end_winner
+
+            lw t3, 0(t2)
+            ble t3, s2, next_class
+            mv s2, t3
+            mv s1, t0 
+
+            next_class:
+                addi t2, t2, 4
+                addi t0, t0, 1
+                j winner_loop
+
+        end_winner:
+            li t0, 100
+            mul a0, s2, t0
+            mv a1, s9
+            jal ra, q_div
+
+            mv a1, a0
+            mv a0, s1
+            jal ra, print_result
+            j finish
+            
+            
+
+
+    match:
+        lw a0, 4(s7)
+        li a1, 25600
+        jal ra, print_result
+    
+    finish:
 
     mv sp, s11
     
@@ -388,4 +510,86 @@ calculate_distance:
         lw s3, 12(sp)
         lw s4, 8(sp)
         addi sp, sp, 32
+        ret
+
+swap:
+    lw t0, 0(a0)
+    lw t1, 4(a0)
+
+    lw t2, 0(a1)
+    lw t3, 4(a1)
+
+    sw t2, 0(a0)
+    sw t3, 4(a0)
+
+    sw t0, 0(a1)
+    sw t1, 4(a1)
+    ret
+
+find_min:
+    mv t0, a0
+    lw t1, 0(t0) # menor distancia 
+
+    addi t2, a0, 8 # next
+    li t3, 1 # index
+
+    iterate_min:
+
+        bge t3, a1, end_find_min
+
+        lw t4, 0(t2) # current distance
+
+        bge t4, t1, next_min
+
+        mv t1, t4
+        mv t0, t2
+
+        next_min:
+            addi t2, t2, 8
+            addi t3, t3, 1
+            j iterate_min
+
+    end_find_min:
+        mv a0, t0
+        ret
+
+sort_samples:
+    addi sp, sp, -16
+    sw ra, 12(sp)
+    sw s0, 8(sp)
+    sw s1, 4(sp)
+    sw s2, 0(sp)
+
+    mv s0, a0
+    mv s1, a1 # falta ordenar 
+
+    sort_loop:
+        li t0, 1 # index = 1
+        ble s1, t0, end_sort
+
+        mv a0, s0
+        mv a1, s1
+        jal ra, find_min
+
+        mv s2, a0
+        
+        slide_loop:
+            bleu s2, s0, next_slot
+            addi a0, s2, -8
+            mv a1, s2
+            jal ra, swap
+            addi s2, s2, -8
+            j slide_loop
+        
+        next_slot:
+            addi s0, s0, 8
+            addi s1, s1, -1
+            j sort_loop
+
+    end_sort:
+        lw ra, 12(sp)
+        lw s0, 8(sp)
+        lw s1, 4(sp)
+        lw s2, 0(sp)
+        addi sp, sp, 16
         ret
