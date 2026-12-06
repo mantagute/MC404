@@ -298,3 +298,94 @@ format_output:
     sb t3, 2(a1)
 
     ret 
+
+q_mul: 
+    mul t0, a0, a1
+    mulh t1, a0, a1
+    srli t0, t0, 8
+    slli t1, t1, 24 
+    or a0, t0, t1 
+    ret
+
+q_div:
+    slli t0, a0, 8
+    div a0, t0, a1
+    ret
+
+q_sqrt: # adaptado do lab 7
+
+    blez a0, sqrt_end
+
+    slli a0, a0, 8
+
+    li t2, 21                   # t2 = Contador de iterações (precisão)
+    mv t0, a0                   # Copia o valor de entrada para t0
+    srli t0, t0, 1              # t0 = Chute inicial (Entrada / 2)
+
+    loop_sqrt:
+        divu t1, a0, t0              # t1 = Entrada / Chute
+        add t1, t1, t0              # t1 = Chute + (Entrada / Chute)
+        srli t0, t1, 1              # t0 = Novo Chute (Divide tudo por 2)
+
+        addi t2, t2, -1             # Diminui o contador de iterações
+        bnez t2, loop_sqrt          # Se não chegou a zero, repete o loop
+
+        mul t1, t0, t0 
+        bleu t1, a0, sqrt_ok
+        addi t0, t0, -1 # floor
+
+    sqrt_ok:
+        mv a0, t0                   # Coloca o resultado final em a0
+
+sqrt_end:
+    ret
+
+
+calculate_distance:
+
+    addi sp, sp, -32 
+    sw ra, 28(sp)
+    sw s0, 24(sp)
+    sw s1, 20(sp)
+    sw s2, 16(sp)
+    sw s3, 12(sp)
+    sw s4, 8(sp)
+
+    mv s0, a0 # amostra
+    mv s1, a1 # pedido
+    mv s2, a2 # n
+    li s3, 0 # counter
+    li s4, 0 # sum
+
+    distance_loop:
+    
+        bge s3, s2, end_distance_loop
+
+        mv a0, s0
+        jal ra, get_word
+        lw t0, 0(s1)
+
+        sub a0, a0, t0
+        mv a1, a0
+        jal ra, q_mul
+
+        add s4, s4, a0
+
+        addi s0, s0, 4
+        addi s1, s1, 4
+        addi s3, s3, 1
+
+        j distance_loop
+
+    end_distance_loop:
+        mv a0, s4
+        jal ra, q_sqrt
+
+        lw ra, 28(sp)
+        lw s0, 24(sp)
+        lw s1, 20(sp)
+        lw s2, 16(sp)
+        lw s3, 12(sp)
+        lw s4, 8(sp)
+        addi sp, sp, 32
+        ret
