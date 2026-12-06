@@ -1,12 +1,32 @@
 .section .rodata 
     output_template: .ascii "class 000 with 000.000% confidence\n"
-
+    dataset_file: .asciz "iris_q24_8.bin"
 
 .text
 
 .globl _start
 
 _start:
+
+    mv s11, sp
+
+    li t0, 65536
+
+    sub sp, sp, t0
+
+    mv s3, sp # buffer de input
+
+    mv a0, s3
+    mv a1, t0
+    jal ra, load_dataset
+
+    lw s4, 0(s3) # numero de features
+
+    slli t0, s4, 2 
+    addi t0, t0, 1 # bytes por amostra
+
+    addi t1, a0, -4
+    div s5, t1, t0 # amostras
 
     addi sp, sp, -1024
 
@@ -22,17 +42,34 @@ _start:
     mv s0, a0 # k
     mv s1, a1 # worker_buffer
 
-    mv a0, s1
+    slli t0, s4, 4
 
-    jal ra, get_data
+    sub sp, sp, t0
 
-    mv s2, a0 # number q24.8
+    mv s6, sp # buffer de amostra 
 
-    mv a0, s0
-    mv a1, s2
+    mv s7, s6 # worker 
+    li s8, 0 # worker counter 
+
+    input_loop:
+
+        bge s8, s4, end_input_loop
+        mv a0, s1
+        jal ra, get_data
+
+        sw a0, 0(s7)
+        mv s1, a1
+        addi s7, s7, 4 
+        addi s8, s8, 1
+        j input_loop
+
+    end_input_loop:
+        mv a0, s0
+        lw a1, 0(s6)
+
     jal ra, print_result
 
-    addi sp, sp, 1024
+    mv sp, s11
     
     li a0, 0
     li a7, 93
@@ -44,6 +81,31 @@ read:
     li a0, 0           # stdin
     li a7, 63          # syscall read (63)
     ecall
+    ret
+
+load_dataset:
+    mv t0, a0 # buffer
+    mv t1, a1 # size
+
+    la a0, dataset_file 
+    li a1, 0 # stdin
+    li a7, 1024 # syscall open
+    ecall
+
+    mv t2, a0
+    mv a1, t0
+    mv a2, t1
+    li a7, 63 # syscall read
+    ecall
+
+    mv t3, a0 # total bytes
+
+    mv a0, t2
+    li a7, 57 # syscall close
+    ecall
+
+    mv a0, t3 
+
     ret
 
 get_k:
@@ -140,6 +202,22 @@ get_data:
     its_over:
         mv a0, t1
         ret
+
+get_word:   
+    lbu t0, 0(a0)
+    lbu t1, 1(a0)
+    lbu t2, 2(a0)
+    lbu t3, 3(a0)
+
+    slli t1, t1, 8
+    slli t2, t2, 16
+    slli t3, t3, 24
+
+    or t0, t0, t1
+    or t0, t0, t2 
+    or a0, t0, t3 
+
+    ret
 
 print_result:
     addi sp, sp, -64
