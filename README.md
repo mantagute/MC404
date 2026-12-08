@@ -1,10 +1,5 @@
 # Engenharia de Sistemas & Arquitetura RISC-V — MC404 (IC-UNICAMP)
 
-![Architecture](https://img.shields.io/badge/Architecture-RISC--V%20(RV32I%20%2F%20RV32IM)-2ea44f?style=flat-square)
-![Languages](https://img.shields.io/badge/Languages-Assembly%20%26%20Bare--Metal%20C-0969da?style=flat-square)
-![Institution](https://img.shields.io/badge/Institution-IC--UNICAMP-8250df?style=flat-square)
-![Projects](https://img.shields.io/badge/Projects-13%20Labs%20%2B%201%20Trabalho%20Final-d29922?style=flat-square)
-
 Portfólio prático de **Programação de Sistemas, Arquitetura de Computadores e Desenvolvimento Bare-Metal** construído ao longo da disciplina **MC404AB — Organização Básica de Computadores e Linguagem de Montagem** (2º Semestre de 2026) no **Instituto de Computação da UNICAMP**. O repositório reúne **+3.200 linhas de código autoral** em **Assembly RISC-V** e **C Bare-Metal sem dependências (`libc`-free)**, cobrindo desde a interface hardware-software via *syscalls* e *Memory-Mapped I/O* (MMIO) até interoperabilidade ABI C/Assembly, aritmética de ponto-fixo sem FPU, manipulação bit a bit, recursão em pilha e algoritmos numéricos e de *Machine Learning* executados diretamente sobre a ISA RV32I/RV32IM.
 
 ---
